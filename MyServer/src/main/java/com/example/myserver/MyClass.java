@@ -301,17 +301,10 @@ public class MyClass {
         }
 
         private static String stringValue(String json, String key) {
-            String pattern = "\"" + key + "\"";
-            int start = json.indexOf(pattern);
+            int start = valueStart(json, key);
             if (start < 0) {
                 return "";
             }
-            start += pattern.length();
-            start = skipWhitespace(json, start);
-            if (start >= json.length() || json.charAt(start) != ':') {
-                return "";
-            }
-            start = skipWhitespace(json, start + 1);
             if (start >= json.length() || json.charAt(start) != '"') {
                 return "";
             }
@@ -335,17 +328,10 @@ public class MyClass {
         }
 
         private static int intValue(String json, String key, int defaultValue) {
-            String pattern = "\"" + key + "\"";
-            int start = json.indexOf(pattern);
+            int start = valueStart(json, key);
             if (start < 0) {
                 return defaultValue;
             }
-            start += pattern.length();
-            start = skipWhitespace(json, start);
-            if (start >= json.length() || json.charAt(start) != ':') {
-                return defaultValue;
-            }
-            start = skipWhitespace(json, start + 1);
             int end = start;
             while (end < json.length() && (Character.isDigit(json.charAt(end)) || json.charAt(end) == '-')) {
                 end++;
@@ -359,6 +345,23 @@ public class MyClass {
 
         private static String escape(String value) {
             return value.replace("\\", "\\\\").replace("\"", "\\\"");
+        }
+
+        private static int valueStart(String json, String key) {
+            String pattern = "\"" + key + "\"";
+            int searchFrom = 0;
+            while (searchFrom < json.length()) {
+                int start = json.indexOf(pattern, searchFrom);
+                if (start < 0) {
+                    return -1;
+                }
+                int colon = skipWhitespace(json, start + pattern.length());
+                if (colon < json.length() && json.charAt(colon) == ':') {
+                    return skipWhitespace(json, colon + 1);
+                }
+                searchFrom = start + pattern.length();
+            }
+            return -1;
         }
 
         private static int skipWhitespace(String json, int index) {
