@@ -74,6 +74,8 @@ public class MyClass {
         }
 
         private synchronized void start() {
+            System.out.println("Room " + roomId + " started: "
+                    + playerOne.getPlayerName() + " vs " + playerTwo.getPlayerName());
             playerOne.send(startMessage(playerOne, playerTwo));
             playerTwo.send(startMessage(playerTwo, playerOne));
             broadcastState();
@@ -81,12 +83,14 @@ public class MyClass {
 
         private synchronized void updateScore(PlayerSession player, int score) {
             player.setScore(score);
+            System.out.println("Room " + roomId + " score: " + player.getPlayerName() + "=" + score);
             broadcastState();
         }
 
         private synchronized void markDead(PlayerSession player, int score) {
             player.setScore(score);
             player.setAlive(false);
+            System.out.println("Room " + roomId + " dead: " + player.getPlayerName() + "=" + score);
             if (!playerOne.isAlive() && !playerTwo.isAlive()) {
                 broadcastGameOver();
             } else {
