@@ -83,14 +83,16 @@ public class MyClass {
 
         private synchronized void updateScore(PlayerSession player, int score) {
             player.setScore(score);
-            System.out.println("Room " + roomId + " score: " + player.getPlayerName() + "=" + score);
+            System.out.println("Room " + roomId + " score: " + player.getPlayerName()
+                    + " incoming=" + score + " stored=" + player.getScore());
             broadcastState();
         }
 
         private synchronized void markDead(PlayerSession player, int score) {
             player.setScore(score);
             player.setAlive(false);
-            System.out.println("Room " + roomId + " dead: " + player.getPlayerName() + "=" + score);
+            System.out.println("Room " + roomId + " dead: " + player.getPlayerName()
+                    + " incoming=" + score + " stored=" + player.getScore());
             if (!playerOne.isAlive() && !playerTwo.isAlive()) {
                 broadcastGameOver();
             } else {
@@ -244,7 +246,7 @@ public class MyClass {
         }
 
         private void setScore(int score) {
-            this.score = score;
+            this.score = Math.max(this.score, score);
         }
 
         private boolean isAlive() {
