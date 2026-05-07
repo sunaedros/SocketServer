@@ -289,12 +289,21 @@ public class MyClass {
         }
 
         private static String stringValue(String json, String key) {
-            String pattern = "\"" + key + "\":\"";
+            String pattern = "\"" + key + "\"";
             int start = json.indexOf(pattern);
             if (start < 0) {
                 return "";
             }
             start += pattern.length();
+            start = skipWhitespace(json, start);
+            if (start >= json.length() || json.charAt(start) != ':') {
+                return "";
+            }
+            start = skipWhitespace(json, start + 1);
+            if (start >= json.length() || json.charAt(start) != '"') {
+                return "";
+            }
+            start++;
             StringBuilder value = new StringBuilder();
             boolean escaping = false;
             for (int i = start; i < json.length(); i++) {
@@ -314,12 +323,17 @@ public class MyClass {
         }
 
         private static int intValue(String json, String key, int defaultValue) {
-            String pattern = "\"" + key + "\":";
+            String pattern = "\"" + key + "\"";
             int start = json.indexOf(pattern);
             if (start < 0) {
                 return defaultValue;
             }
             start += pattern.length();
+            start = skipWhitespace(json, start);
+            if (start >= json.length() || json.charAt(start) != ':') {
+                return defaultValue;
+            }
+            start = skipWhitespace(json, start + 1);
             int end = start;
             while (end < json.length() && (Character.isDigit(json.charAt(end)) || json.charAt(end) == '-')) {
                 end++;
@@ -333,6 +347,13 @@ public class MyClass {
 
         private static String escape(String value) {
             return value.replace("\\", "\\\\").replace("\"", "\\\"");
+        }
+
+        private static int skipWhitespace(String json, int index) {
+            while (index < json.length() && Character.isWhitespace(json.charAt(index))) {
+                index++;
+            }
+            return index;
         }
     }
 }
