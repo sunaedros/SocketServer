@@ -82,6 +82,11 @@ public class MyClass {
         }
 
         private synchronized void updateScore(PlayerSession player, int score) {
+            if (score <= player.getScore()) {
+                System.out.println("Room " + roomId + " ignored score: " + player.getPlayerName()
+                        + " incoming=" + score + " stored=" + player.getScore());
+                return;
+            }
             player.setScore(score);
             System.out.println("Room " + roomId + " score: " + player.getPlayerName()
                     + " incoming=" + score + " stored=" + player.getScore());
