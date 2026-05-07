@@ -151,6 +151,7 @@ public class MyClass {
         private int playerId;
         private int score;
         private boolean alive = true;
+        private boolean roomNotified;
         private volatile boolean connected = true;
 
         private PlayerSession(Socket socket, BattleServer server) {
@@ -203,9 +204,9 @@ public class MyClass {
             if (socket.isClosed()) {
                 return;
             }
-            boolean notifyRoom = connected;
             connected = false;
-            if (notifyRoom && room != null) {
+            if (!roomNotified && room != null) {
+                roomNotified = true;
                 room.disconnect(this);
             }
             try {
